@@ -1,0 +1,338 @@
+// ============================================================
+// BLOG PLATFORM - MONGODB CODE
+// ============================================================
+
+
+// ============================================================
+// STEP 1 - CREATE DATABASE
+// ============================================================
+
+use blogdb
+
+
+// ============================================================
+// STEP 2 - INSERT USERS
+// ============================================================
+
+db.users.insertMany([
+  { _id: ObjectId(), name: "Ali Hassan", email: "ali@gmail.com", password: "hashed123", createdAt: new Date("2024-01-10") },
+  { _id: ObjectId(), name: "Sara Khan", email: "sara@gmail.com", password: "hashed456", createdAt: new Date("2024-01-15") },
+  { _id: ObjectId(), name: "Usman Raza", email: "usman@gmail.com", password: "hashed789", createdAt: new Date("2024-02-01") }
+])
+
+// Store user IDs in variables
+const users = db.users.find().toArray()
+const ali = users[0]._id
+const sara = users[1]._id
+const usman = users[2]._id
+
+
+// ============================================================
+// STEP 3 - INSERT POSTS (First Batch)
+// ============================================================
+
+db.posts.insertMany([
+  {
+    title: "Getting Started with Python",
+    content: "Python is a beginner friendly programming language. It is widely used in web development, data science, and automation. In this post we will cover variables, loops, and functions.",
+    tags: ["python", "programming", "beginners"],
+    authorId: ali,
+    views: 320,
+    createdAt: new Date("2024-02-05")
+  },
+  {
+    title: "Understanding MongoDB Aggregation",
+    content: "MongoDB aggregation pipeline is one of the most powerful features. It allows you to process data records and return computed results. We will explore match, group, sort, and project stages.",
+    tags: ["mongodb", "database", "aggregation"],
+    authorId: ali,
+    views: 540,
+    createdAt: new Date("2024-02-10")
+  },
+  {
+    title: "How to Build a REST API with Node.js",
+    content: "Node.js combined with Express makes it easy to build REST APIs. In this tutorial we will create endpoints for GET, POST, PUT and DELETE requests and connect them to a MongoDB database.",
+    tags: ["nodejs", "api", "javascript", "backend"],
+    authorId: sara,
+    views: 780,
+    createdAt: new Date("2024-02-14")
+  },
+  {
+    title: "CSS Flexbox Complete Guide",
+    content: "Flexbox is a CSS layout model that makes it easy to design flexible and responsive layouts. Learn how to use flex-direction, justify-content, align-items, and flex-wrap properties.",
+    tags: ["css", "frontend", "webdesign"],
+    authorId: sara,
+    views: 210,
+    createdAt: new Date("2024-02-20")
+  },
+  {
+    title: "Introduction to Machine Learning",
+    content: "Machine learning is a subset of artificial intelligence. In this post we cover supervised learning, unsupervised learning, and how algorithms like linear regression and decision trees work.",
+    tags: ["machinelearning", "ai", "python", "datascience"],
+    authorId: usman,
+    views: 950,
+    createdAt: new Date("2024-03-01")
+  },
+  {
+    title: "JavaScript Promises and Async Await",
+    content: "Asynchronous programming in JavaScript can be tricky. Promises and async await make it much cleaner. This post explains the event loop, callbacks, promises, and how async await simplifies asynchronous code.",
+    tags: ["javascript", "async", "programming"],
+    authorId: ali,
+    views: 430,
+    createdAt: new Date("2024-03-05")
+  },
+  {
+    title: "Designing a Database Schema for Beginners",
+    content: "A good database schema is the foundation of any application. Learn how to design collections, choose the right data types, handle relationships, and avoid common mistakes in MongoDB schema design.",
+    tags: ["database", "mongodb", "schema", "beginners"],
+    authorId: usman,
+    views: 670,
+    createdAt: new Date("2024-03-10")
+  },
+  {
+    title: "React Hooks Tutorial",
+    content: "React hooks changed the way we write React components. useState, useEffect, and useContext are the most commonly used hooks. This tutorial walks through each one with practical examples.",
+    tags: ["react", "javascript", "frontend"],
+    authorId: sara,
+    views: 860,
+    createdAt: new Date("2024-03-15")
+  },
+  {
+    title: "Python Data Analysis with Pandas",
+    content: "Pandas is the go to library for data analysis in Python. Learn how to load datasets, clean data, filter rows, group data, and visualize results using pandas and matplotlib.",
+    tags: ["python", "pandas", "datascience", "data"],
+    authorId: usman,
+    views: 510,
+    createdAt: new Date("2024-03-20")
+  },
+  {
+    title: "How Authentication Works in Web Apps",
+    content: "Authentication is a critical part of any web application. This post explains the difference between session based and token based authentication, how JWT works, and how to implement login securely.",
+    tags: ["security", "authentication", "backend", "jwt"],
+    authorId: ali,
+    views: 390,
+    createdAt: new Date("2024-03-25")
+  },
+  {
+    title: "Git and GitHub for Beginners",
+    content: "Version control is essential for every developer. Learn how to initialize a repo, make commits, create branches, merge code, and push your project to GitHub step by step.",
+    tags: ["git", "github", "beginners", "tools"],
+    authorId: sara,
+    views: 290,
+    createdAt: new Date("2024-04-01")
+  },
+  {
+    title: "Building Responsive Websites",
+    content: "A responsive website looks good on all screen sizes. Learn how to use media queries, flexible grids, and mobile first design principles to make your website work on phones, tablets, and desktops.",
+    tags: ["css", "responsive", "frontend", "webdesign"],
+    authorId: usman,
+    views: 175,
+    createdAt: new Date("2024-04-05")
+  },
+  {
+    title: "Understanding Indexes in MongoDB",
+    content: "Indexes in MongoDB improve query performance significantly. This post covers single field indexes, compound indexes, text indexes, and how to use the explain method to check if your queries are using indexes.",
+    tags: ["mongodb", "database", "performance", "indexes"],
+    authorId: ali,
+    views: 620,
+    createdAt: new Date("2024-04-10")
+  },
+  {
+    title: "Docker for Beginners",
+    content: "Docker lets you package your application and all its dependencies into a container. Learn how to write a Dockerfile, build images, run containers, and use docker compose to manage multi container apps.",
+    tags: ["docker", "devops", "tools", "beginners"],
+    authorId: sara,
+    views: 445,
+    createdAt: new Date("2024-04-14")
+  },
+  {
+    title: "How to Write Clean Code",
+    content: "Clean code is easy to read, maintain, and extend. This post covers naming conventions, keeping functions small, avoiding code duplication, writing meaningful comments, and following SOLID principles.",
+    tags: ["programming", "cleancode", "bestpractices"],
+    authorId: usman,
+    views: 730,
+    createdAt: new Date("2024-04-18")
+  }
+])
+
+
+// ============================================================
+// STEP 4 - INSERT POSTS (Second Batch)
+// ============================================================
+
+db.posts.insertMany([
+  {
+    title: "TypeScript for JavaScript Developers",
+    content: "TypeScript adds static typing to JavaScript. Learn how to define types, interfaces, and generics. TypeScript catches errors at compile time which makes large codebases much easier to manage and maintain.",
+    tags: ["typescript", "javascript", "programming"],
+    authorId: ali,
+    views: 480,
+    createdAt: new Date("2024-05-01")
+  },
+  {
+    title: "SQL vs NoSQL Databases",
+    content: "SQL databases use structured tables and relationships while NoSQL databases like MongoDB use flexible documents. Learn when to use each one based on your project requirements and data structure.",
+    tags: ["database", "sql", "mongodb", "nosql"],
+    authorId: sara,
+    views: 620,
+    createdAt: new Date("2024-05-05")
+  },
+  {
+    title: "How to Deploy a Node.js App",
+    content: "Deploying a Node.js application involves setting up a server, configuring environment variables, and using tools like PM2 to keep your app running. We will deploy to a Linux VPS step by step.",
+    tags: ["nodejs", "deployment", "devops", "backend"],
+    authorId: usman,
+    views: 390,
+    createdAt: new Date("2024-05-08")
+  },
+  {
+    title: "Tailwind CSS Crash Course",
+    content: "Tailwind CSS is a utility first CSS framework. Instead of writing custom CSS you apply pre built classes directly in your HTML. It speeds up development and keeps your styles consistent across the project.",
+    tags: ["css", "tailwind", "frontend", "webdesign"],
+    authorId: ali,
+    views: 310,
+    createdAt: new Date("2024-05-12")
+  },
+  {
+    title: "Understanding REST vs GraphQL",
+    content: "REST APIs use fixed endpoints while GraphQL lets clients request exactly the data they need. This post compares both approaches in terms of flexibility, performance, and ease of use for frontend developers.",
+    tags: ["api", "graphql", "backend", "javascript"],
+    authorId: sara,
+    views: 550,
+    createdAt: new Date("2024-05-15")
+  },
+  {
+    title: "Python Flask Web Framework",
+    content: "Flask is a lightweight Python web framework. Learn how to create routes, handle requests, use templates with Jinja2, and connect to a database. Flask is perfect for building small to medium web applications.",
+    tags: ["python", "flask", "backend", "webdev"],
+    authorId: usman,
+    views: 430,
+    createdAt: new Date("2024-05-18")
+  },
+  {
+    title: "Linux Command Line Basics",
+    content: "The Linux command line is an essential skill for developers. Learn the most commonly used commands like ls, cd, mkdir, grep, chmod, and how to write basic shell scripts to automate repetitive tasks.",
+    tags: ["linux", "tools", "devops", "beginners"],
+    authorId: ali,
+    views: 260,
+    createdAt: new Date("2024-05-21")
+  },
+  {
+    title: "Web Scraping with Python",
+    content: "Web scraping lets you extract data from websites automatically. Using Python libraries like BeautifulSoup and Requests you can parse HTML pages, extract specific elements, and save the data to a file or database.",
+    tags: ["python", "scraping", "automation", "data"],
+    authorId: sara,
+    views: 370,
+    createdAt: new Date("2024-05-24")
+  },
+  {
+    title: "Introduction to Redis Caching",
+    content: "Redis is an in memory data store used for caching. By storing frequently accessed data in Redis you can reduce database load and speed up response times significantly. Learn how to integrate Redis with Node.js.",
+    tags: ["redis", "caching", "backend", "performance"],
+    authorId: usman,
+    views: 490,
+    createdAt: new Date("2024-05-27")
+  },
+  {
+    title: "Building a Portfolio Website",
+    content: "A portfolio website is essential for every developer. Learn how to design a clean layout, showcase your projects, write an about section, and deploy your portfolio online for free using GitHub Pages.",
+    tags: ["webdesign", "frontend", "career", "html"],
+    authorId: ali,
+    views: 700,
+    createdAt: new Date("2024-05-30")
+  }
+])
+
+
+// ============================================================
+// STEP 5 - INSERT COMMENTS
+// ============================================================
+
+const posts = db.posts.find().toArray()
+
+db.comments.insertMany([
+  { postId: posts[0]._id, userId: sara, text: "Really helpful for beginners!", createdAt: new Date("2024-02-06") },
+  { postId: posts[0]._id, userId: usman, text: "Great explanation of loops.", createdAt: new Date("2024-02-07") },
+  { postId: posts[1]._id, userId: sara, text: "Aggregation pipelines finally make sense!", createdAt: new Date("2024-02-11") },
+  { postId: posts[2]._id, userId: ali, text: "This saved me hours of work.", createdAt: new Date("2024-02-15") },
+  { postId: posts[4]._id, userId: ali, text: "Best ML intro I have read.", createdAt: new Date("2024-03-02") },
+  { postId: posts[4]._id, userId: sara, text: "Can you cover neural networks next?", createdAt: new Date("2024-03-03") },
+  { postId: posts[7]._id, userId: usman, text: "useEffect still confuses me a bit.", createdAt: new Date("2024-03-16") },
+  { postId: posts[12]._id, userId: sara, text: "Indexes made my queries so much faster!", createdAt: new Date("2024-04-11") }
+])
+
+
+// ============================================================
+// STEP 6 - CREATE TEXT INDEX (Full Text Search)
+// ============================================================
+
+db.posts.createIndex({ title: "text", content: "text", tags: "text" })
+
+
+// ============================================================
+// STEP 7 - SEARCH QUERIES
+// ============================================================
+
+// Search by topic
+db.posts.find(
+  { $text: { $search: "python" } },
+  { title: 1, score: { $meta: "textScore" } }
+).sort({ score: { $meta: "textScore" } })
+
+// Search by phrase
+db.posts.find(
+  { $text: { $search: "machine learning" } },
+  { title: 1, score: { $meta: "textScore" } }
+).sort({ score: { $meta: "textScore" } })
+
+// Search by beginner content
+db.posts.find(
+  { $text: { $search: "beginners" } },
+  { title: 1, score: { $meta: "textScore" } }
+).sort({ score: { $meta: "textScore" } })
+
+
+// ============================================================
+// STEP 8 - ANALYTICS QUERIES
+// ============================================================
+
+// Query 1 - Most viewed posts (top 5)
+db.posts.find({}, { title: 1, views: 1 })
+  .sort({ views: -1 })
+  .limit(5)
+
+// Query 2 - Engagement score (views + comments x 3)
+db.posts.aggregate([
+  {
+    $lookup: {
+      from: "comments",
+      localField: "_id",
+      foreignField: "postId",
+      as: "postComments"
+    }
+  },
+  {
+    $addFields: {
+      commentCount: { $size: "$postComments" },
+      engagementScore: {
+        $add: ["$views", { $multiply: [{ $size: "$postComments" }, 3] }]
+      }
+    }
+  },
+  {
+    $project: { title: 1, views: 1, commentCount: 1, engagementScore: 1 }
+  },
+  { $sort: { engagementScore: -1 } }
+])
+
+// Query 3 - Stats per author
+db.posts.aggregate([
+  {
+    $group: {
+      _id: "$authorId",
+      totalViews: { $sum: "$views" },
+      totalPosts: { $count: {} },
+      avgViews: { $avg: "$views" }
+    }
+  },
+  { $sort: { totalViews: -1 } }
+])

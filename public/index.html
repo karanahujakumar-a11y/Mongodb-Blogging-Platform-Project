@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blog Platform</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #333; }
+
+    nav {
+      background: #2c3e50; padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    nav h1 { color: white; font-size: 22px; }
+    nav div { display: flex; gap: 12px; }
+    nav button {
+      background: #3498db; color: white; border: none;
+      padding: 8px 18px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    nav button:hover { background: #2980b9; }
+    nav button.active { background: #e74c3c; }
+
+    .search-bar {
+      background: white; padding: 20px 32px;
+      display: flex; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .search-bar input {
+      flex: 1; padding: 10px 16px; border: 1px solid #ddd;
+      border-radius: 6px; font-size: 15px; outline: none;
+    }
+    .search-bar button {
+      background: #3498db; color: white; border: none;
+      padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 15px;
+    }
+
+    .container { padding: 24px 32px; }
+
+    .section-title {
+      font-size: 20px; font-weight: 600; margin-bottom: 16px;
+      color: #2c3e50; border-left: 4px solid #3498db; padding-left: 10px;
+    }
+
+    .posts-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white; border-radius: 10px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card h3 { font-size: 16px; margin-bottom: 8px; color: #2c3e50; }
+    .card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .card .tag {
+      background: #eaf4fb; color: #3498db;
+      padding: 3px 10px; border-radius: 20px; font-size: 12px;
+    }
+    .card .views { color: #888; font-size: 13px; margin-bottom: 10px; }
+    .card .score { color: #e67e22; font-size: 13px; font-weight: 600; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-edit {
+      background: #f39c12; color: white; border: none;
+      padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .btn-delete {
+      background: #e74c3c; color: white; border: none;
+      padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .btn-edit:hover { background: #d68910; }
+    .btn-delete:hover { background: #c0392b; }
+
+    .analytics-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .analytics-card {
+      background: white; border-radius: 10px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .analytics-card h3 { font-size: 15px; margin-bottom: 12px; color: #2c3e50; }
+    .stat-row {
+      display: flex; justify-content: space-between;
+      padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-val { font-weight: 600; color: #3498db; }
+    .engagement { color: #27ae60; font-weight: 700; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+      z-index: 1000; justify-content: center; align-items: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white; border-radius: 12px; padding: 32px;
+      width: 500px; max-width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+    .modal h2 { margin-bottom: 20px; color: #2c3e50; }
+    .modal input, .modal textarea {
+      width: 100%; padding: 10px 14px; margin-bottom: 14px;
+      border: 1px solid #ddd; border-radius: 6px; font-size: 14px;
+      font-family: inherit; outline: none;
+    }
+    .modal textarea { height: 120px; resize: vertical; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-save {
+      background: #27ae60; color: white; border: none;
+      padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    .btn-cancel {
+      background: #95a5a6; color: white; border: none;
+      padding: 10px 24px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    .btn-new {
+      background: #27ae60; color: white; border: none;
+      padding: 8px 18px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    .no-results { color: #888; font-size: 15px; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <h1>📝 Blogging Platform</h1>
+  <div>
+    <button id="btnPosts" class="active" onclick="showPosts()">All Posts</button>
+    <button id="btnAnalytics" onclick="showAnalytics()">Analytics</button>
+    <button class="btn-new" onclick="openCreateModal()">+ New Post</button>
+  </div>
+</nav>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search posts by keyword..." />
+  <button onclick="searchPosts()">Search</button>
+</div>
+
+<div class="container">
+  <div id="postsSection">
+    <div class="section-title">All Posts</div>
+    <div class="posts-grid" id="postsGrid"></div>
+  </div>
+
+  <div id="searchSection" style="display:none">
+    <div class="section-title" id="searchTitle">Search Results</div>
+    <div class="posts-grid" id="searchGrid"></div>
+  </div>
+
+  <div id="analyticsSection" style="display:none">
+    <div class="section-title">📊 Post Engagement Analytics</div>
+    <div class="analytics-grid" id="analyticsGrid"></div>
+  </div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">New Post</h2>
+    <input type="text" id="inputTitle" placeholder="Post title" />
+    <textarea id="inputContent" placeholder="Post content"></textarea>
+    <input type="text" id="inputTags" placeholder="Tags (comma separated e.g. python, mongodb)" />
+    <input type="text" id="inputAuthor" placeholder="Author name (Ali Hassan / Sara Khan / Usman Raza)" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="savePost()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let editingId = null
+// Store posts data globally so edit can access it safely
+let allPosts = []
+
+async function loadPosts() {
+  const res = await fetch('/posts')
+  allPosts = await res.json()
+  const grid = document.getElementById('postsGrid')
+  grid.innerHTML = allPosts.map((p, i) => `
+    <div class="card">
+      <h3>${p.title}</h3>
+      <div class="tags">${(p.tags || []).map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+      <div class="views">👁 ${p.views} views</div>
+      <div class="card-actions">
+        <button class="btn-edit" onclick="openEditModal(${i})">Edit</button>
+        <button class="btn-delete" onclick="deletePost('${p._id}')">Delete</button>
+      </div>
+    </div>
+  `).join('')
+}
+
+  async function searchPosts() {
+    const keyword = document.getElementById('searchInput').value.trim()
+    if (!keyword) return
+    const res = await fetch(`/search?q=${encodeURIComponent(keyword)}`)
+    const results = await res.json()
+    document.getElementById('postsSection').style.display = 'none'
+    document.getElementById('analyticsSection').style.display = 'none'
+    document.getElementById('searchSection').style.display = 'block'
+    document.getElementById('searchTitle').textContent = `Results for "${keyword}" (${results.length} found)`
+    const grid = document.getElementById('searchGrid')
+    if (results.length === 0) {
+      grid.innerHTML = '<div class="no-results">No posts found for that keyword.</div>'
+      return
+    }
+    grid.innerHTML = results.map(p => `
+      <div class="card">
+        <h3>${p.title}</h3>
+        <div class="tags">${(p.tags || []).map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+        <div class="score">⭐ Relevance Score: ${p.score.toFixed(2)}</div>
+        <div class="views">👁 ${p.views} views</div>
+      </div>
+    `).join('')
+  }
+
+  async function loadAnalytics() {
+    const res = await fetch('/analytics')
+    const data = await res.json()
+    const grid = document.getElementById('analyticsGrid')
+    grid.innerHTML = data.map((p, i) => `
+      <div class="analytics-card">
+        <h3>${i + 1}. ${p.title}</h3>
+        <div class="stat-row"><span>Views</span><span class="stat-val">👁 ${p.views}</span></div>
+        <div class="stat-row"><span>Comments</span><span class="stat-val">💬 ${p.commentCount}</span></div>
+        <div class="stat-row"><span>Engagement Score</span><span class="engagement">🔥 ${p.engagementScore}</span></div>
+      </div>
+    `).join('')
+  }
+
+  function openCreateModal() {
+    editingId = null
+    document.getElementById('modalTitle').textContent = 'New Post'
+    document.getElementById('inputTitle').value = ''
+    document.getElementById('inputContent').value = ''
+    document.getElementById('inputTags').value = ''
+    document.getElementById('inputAuthor').value = ''
+    document.getElementById('inputAuthor').style.display = 'block'
+    document.getElementById('modalOverlay').classList.add('open')
+  }
+
+  function openEditModal(index) {
+  const p = allPosts[index]
+  editingId = p._id
+  document.getElementById('modalTitle').textContent = 'Edit Post'
+  document.getElementById('inputTitle').value = p.title
+  document.getElementById('inputContent').value = p.content
+  document.getElementById('inputTags').value = (p.tags || []).join(', ')
+  document.getElementById('inputAuthor').style.display = 'none'
+  document.getElementById('modalOverlay').classList.add('open')
+}
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open')
+  }
+
+  async function savePost() {
+    const title = document.getElementById('inputTitle').value.trim()
+    const content = document.getElementById('inputContent').value.trim()
+    const tags = document.getElementById('inputTags').value.trim()
+    const authorName = document.getElementById('inputAuthor').value.trim()
+
+    if (!title || !content || !tags) return alert('Please fill all fields')
+
+    if (editingId) {
+      await fetch(`/posts/${editingId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content, tags })
+      })
+    } else {
+      if (!authorName) return alert('Please enter author name')
+      await fetch('/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content, tags, authorName })
+      })
+    }
+    closeModal()
+    loadPosts()
+  }
+
+  async function deletePost(id) {
+    if (!confirm('Are you sure you want to delete this post?')) return
+    await fetch(`/posts/${id}`, { method: 'DELETE' })
+    loadPosts()
+  }
+
+  function showPosts() {
+    document.getElementById('postsSection').style.display = 'block'
+    document.getElementById('analyticsSection').style.display = 'none'
+    document.getElementById('searchSection').style.display = 'none'
+    document.getElementById('btnPosts').classList.add('active')
+    document.getElementById('btnAnalytics').classList.remove('active')
+  }
+
+  function showAnalytics() {
+    document.getElementById('postsSection').style.display = 'none'
+    document.getElementById('searchSection').style.display = 'none'
+    document.getElementById('analyticsSection').style.display = 'block'
+    document.getElementById('btnAnalytics').classList.add('active')
+    document.getElementById('btnPosts').classList.remove('active')
+    loadAnalytics()
+  }
+
+  document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') searchPosts()
+  })
+
+  loadPosts()
+</script>
+</body>
+</html>
